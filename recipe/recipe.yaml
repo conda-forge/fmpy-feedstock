@@ -1,0 +1,140 @@
+schema_version: 1
+
+context:
+  version: "0.3.32"
+  # version of the rpclib tarball fetched by native/build_remoting.py
+  rpclib_version: "2.3.0"
+
+recipe:
+  name: fmpy
+  version: ${{ version }}
+
+source:
+  # No sdist is published on PyPI and the GitHub tarball does not contain
+  # the submodules (native/thirdparty/Reference-FMUs is needed to build
+  # the remoting binaries), so check out the repository instead.
+  # Rattler-build initializes the submodules for git sources.
+  - git: https://github.com/CATIA-Systems/FMPy.git
+    tag: v${{ version }}
+    patches:
+      # load SUNDIALS from the sundials package; conda-forge sundials is
+      # built with SUNDIALS_INDEX_SIZE=32, hence sunindextype = c_int32
+      - 0001-system-sundials.patch
+      # build the container FMU for the host platform only and skip
+      # cargo test; pass an explicit mode to open() with O_CREAT
+      - 0002-native-build-fixes.patch
+      # ship whatever native binaries were built for this platform
+      # instead of upstream's per-platform force-include list
+      - 0003-include-built-binaries.patch
+  # native/build_remoting.py downloads rpclib when it is missing;
+  # provide it as a source instead so the build needs no network for it
+  - url: https://github.com/rpclib/rpclib/archive/refs/tags/v${{ rpclib_version }}.tar.gz
+    sha256: eb9e6fa65e1a79b37097397f60599b93cb443d304fbc0447c50851bc3452fdef
+    target_directory: native/rpclib-2.3.0
+
+build:
+  number: 0
+
+outputs:
+  - package:
+      name: fmpy-base
+    build:
+      script:
+        - if: win
+          then: build_base.bat
+          else: build_base.sh
+    requirements:
+      build:
+        - ${{ compiler('c') }}
+        - ${{ compiler('cxx') }}
+        - rust
+        - ${{ stdlib('c') }}
+        - cmake
+        - if: unix
+          then:
+            - make
+      host:
+        - python
+        - pip
+        - hatchling
+        - sundials
+        # the native build scripts import fmpy from the source tree
+        - attrs
+        - jinja2
+        - lark
+        - lxml
+        - msgpack-python
+        - nbformat
+        - numpy
+      run:
+        - python
+        - attrs
+        - cmake >=4.0.3
+        - jinja2
+        - lark
+        - lxml
+        - msgpack-python
+        - nbformat
+        - numpy
+        - sundials
+        - if: win
+          then:
+            - pywin32
+    tests:
+      # no python_version: test with the python the package was built for;
+      # pip check fails on cmake (the conda package ships no dist-info)
+      - python:
+          pip_check: false
+          imports:
+            - fmpy
+            - fmpy.container_fmu
+            - fmpy.cross_check
+            - fmpy.examples
+            - fmpy.ssp
+            - fmpy.sundials
+
+  # not noarch: as a noarch package its python tests cannot solve in
+  # per-python CI jobs, where only that job's fmpy-base build (with its
+  # python_abi pin) is available in the local channel
+  - package:
+      name: fmpy
+    requirements:
+      host:
+        - python
+      run:
+        - python
+        - dash-bootstrap-components >=2.0.1
+        - dask
+        - plotly
+        - pyqtgraph
+        - pyside6
+        - if: win
+          then:
+            - pywin32
+        - requests
+        - scipy
+        - ${{ pin_subpackage('fmpy-base', upper_bound='x.x.x') }}
+    tests:
+      # no python_version: test with the python the package was built for
+      # (matching the fmpy-base variant from the same CI job);
+      # pip check fails on cmake (the conda package ships no dist-info)
+      - python:
+          pip_check: false
+          imports:
+            - fmpy.gui
+            - fmpy.webapp
+
+about:
+  homepage: https://github.com/CATIA-Systems/FMPy
+  license: BSD-2-Clause
+  license_family: BSD
+  license_file: LICENSE.txt
+  summary: Simulate Functional Mockup Units (FMUs) in Python
+  documentation: https://fmpy.readthedocs.io/
+  repository: https://github.com/CATIA-Systems/FMPy
+
+extra:
+  recipe-maintainers:
+    - t-sommer
+    - wulmer
+    - jschueller

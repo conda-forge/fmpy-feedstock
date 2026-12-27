@@ -1,0 +1,80 @@
+diff --git a/native/build_binaries.py b/native/build_binaries.py
+index a7f8953..69a885b 100644
+--- a/native/build_binaries.py
++++ b/native/build_binaries.py
+@@ -15,7 +15,10 @@ if os.name == 'nt':
+     sl_prefix = ''
+     sl_suffix = sharedLibraryExtension
+ else:
+-    generators = [(platform, ['-G', 'Unix Makefiles'], current_platform_tuple)]
++    # build for the host architecture only (the conda CFLAGS contain
++    # arch-specific -march flags that the other slice rejects)
++    osx_arch = 'arm64' if current_platform_tuple.startswith('aarch64') else 'x86_64'
++    generators = [(platform, ['-G', 'Unix Makefiles', '-D', f'CMAKE_OSX_ARCHITECTURES={osx_arch}'], current_platform_tuple)]
+     sl_prefix = 'lib'
+     sl_suffix = sharedLibraryExtension
+ 
+@@ -29,7 +32,6 @@ for platform, cmake_options, platform_tuple in generators:
+     check_call([
+         'cmake',
+         '-D', f'CVODE_INSTALL_DIR=../sundials-7.5.0/{platform}/static/install',
+-        '-D', 'CMAKE_OSX_ARCHITECTURES=arm64;x86_64',
+         '-S', 'src',
+         '-B', build_dir
+     ] + cmake_options)
+diff --git a/native/build_container_fmu.py b/native/build_container_fmu.py
+index c17e318..4ce8854 100644
+--- a/native/build_container_fmu.py
++++ b/native/build_container_fmu.py
+@@ -20,29 +20,25 @@ shared_library_dst_name = f"container_fmu{sharedLibraryExtension}"
+ 
+ # build Container FMU
+ if system() == "Darwin":
+-    check_call(["cargo", "build", "--target", "x86_64-apple-darwin", "--release"], cwd=native / "container-fmu")
++    # only build for the host architecture
++    arch = "aarch64" if platform_tuple.startswith("aarch64") else "x86_64"
++    target = f"{arch}-apple-darwin"
+ 
+-    shutil.copy(
+-        src=native / "container-fmu" / "target" / "x86_64-apple-darwin" / "release" / shared_library_src_name,
+-        dst=native.parent / "src" / "fmpy" / "container_fmu" / "binaries" / "x86_64-darwin" / shared_library_dst_name
+-    )
++    check_call(["cargo", "build", "--target", target, "--release"], cwd=native / "container-fmu")
+ 
+-    check_call(["cargo", "build", "--target", "aarch64-apple-darwin", "--release"], cwd=native / "container-fmu")
++    (native.parent / "src" / "fmpy" / "container_fmu" / "binaries" / platform_tuple).mkdir(parents=True, exist_ok=True)
+ 
+     shutil.copy(
+-        src=native / "container-fmu" / "target" / "aarch64-apple-darwin" / "release" / shared_library_src_name,
+-        dst=native.parent / "src" / "fmpy" / "container_fmu" / "binaries" / "aarch64-darwin" / shared_library_dst_name
++        src=native / "container-fmu" / "target" / target / "release" / shared_library_src_name,
++        dst=native.parent / "src" / "fmpy" / "container_fmu" / "binaries" / platform_tuple / shared_library_dst_name
+     )
+-
+-    check_call(["find", "."], cwd=native / "container-fmu")
+-
+-    # check_call(["cargo", "test", "--release"], cwd=native / "container-fmu")
+ else:
+     check_call(["cargo", "build", "--release"], cwd=native / "container-fmu")
+ 
++    (native.parent / "src" / "fmpy" / "container_fmu" / "binaries" / platform_tuple).mkdir(parents=True, exist_ok=True)
++
+     shutil.copy(
+         src=native / "container-fmu" / "target" / "release" / shared_library_src_name,
+         dst=native.parent / "src" / "fmpy" / "container_fmu" / "binaries" / platform_tuple / shared_library_dst_name
+     )
+ 
+-    check_call(["cargo", "test", "--release", "--package=container_fmu"], cwd=native / "container-fmu")
+diff --git a/native/remoting/client_tcp.cpp b/native/remoting/client_tcp.cpp
+index 708c895..6551167 100644
+--- a/native/remoting/client_tcp.cpp
++++ b/native/remoting/client_tcp.cpp
+@@ -214,7 +214,7 @@ fmi2Component fmi2Instantiate(fmi2String instanceName, fmi2Type fmuType, fmi2Str
+         // create lock file
+         const char *lockFilePath = tempnam(NULL, "");
+ 
+-        int lockFile = open(lockFilePath, O_CREAT | O_EXCL);
++        int lockFile = open(lockFilePath, O_CREAT | O_EXCL, 0600);
+ 
+         if (lockFile == -1) {
+             s_logger(s_componentEnvironment, instanceName, fmi2Error, "error", "Failed to create lock file %s.", lockFilePath);

@@ -1,0 +1,161 @@
+diff --git a/.gitignore b/.gitignore
+index 162ae1a..5c95d31 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -6,11 +6,7 @@
+ 
+ # binaries
+ *.a
+-*.dll
+-*.dylib
+-*.exe
+ *.lib
+-*.so
+ 
+ # source archives
+ *.tar.gz
+diff --git a/pyproject.toml b/pyproject.toml
+index 2f680fa..56436a6 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -57,7 +57,7 @@ dev-dependencies = [
+ 
+ [tool.hatch.build]
+ include = [
+-    "fmpy/**/*.py",
++    "fmpy/**/*",
+ ]
+ exclude = [
+      ".gitignore",
+@@ -71,48 +71,6 @@ exclude = [
+ [tool.hatch.build.targets.wheel]
+ packages = ["src/fmpy"]
+ 
+-[tool.hatch.build.targets.wheel.force-include]
+-"src/fmpy/container_fmu/binaries/aarch64-darwin/container_fmu.dylib" = "fmpy/container_fmu/binaries/aarch64-darwin/container_fmu.dylib"
+-"src/fmpy/container_fmu/binaries/x86_64-darwin/container_fmu.dylib"  = "fmpy/container_fmu/binaries/x86_64-darwin/container_fmu.dylib"
+-"src/fmpy/container_fmu/binaries/x86_64-linux/container_fmu.so"      = "fmpy/container_fmu/binaries/x86_64-linux/container_fmu.so"
+-"src/fmpy/container_fmu/binaries/x86_64-windows/container_fmu.dll"   = "fmpy/container_fmu/binaries/x86_64-windows/container_fmu.dll"
+-
+-"src/fmpy/remoting/linux64/client_tcp.so" = "fmpy/remoting/linux64/client_tcp.so"
+-"src/fmpy/remoting/linux64/server_tcp"    = "fmpy/remoting/linux64/server_tcp"
+-
+-"src/fmpy/remoting/win32/client_sm.dll"  = "fmpy/remoting/win32/client_sm.dll"
+-"src/fmpy/remoting/win32/client_tcp.dll" = "fmpy/remoting/win32/client_tcp.dll"
+-"src/fmpy/remoting/win32/server_tcp.exe" = "fmpy/remoting/win32/server_tcp.exe"
+-"src/fmpy/remoting/win32/server_sm.exe"  = "fmpy/remoting/win32/server_sm.exe"
+-
+-"src/fmpy/remoting/win64/client_sm.dll"  = "fmpy/remoting/win64/client_sm.dll"
+-"src/fmpy/remoting/win64/client_tcp.dll" = "fmpy/remoting/win64/client_tcp.dll"
+-"src/fmpy/remoting/win64/server_tcp.exe" = "fmpy/remoting/win64/server_tcp.exe"
+-"src/fmpy/remoting/win64/server_sm.exe"  = "fmpy/remoting/win64/server_sm.exe"
+-
+-"src/fmpy/logging/darwin64/logging.dylib" = "fmpy/logging/darwin64/logging.dylib"
+-"src/fmpy/logging/linux64/logging.so"     = "fmpy/logging/linux64/logging.so"
+-"src/fmpy/logging/win32/logging.dll"      = "fmpy/logging/win32/logging.dll"
+-"src/fmpy/logging/win64/logging.dll"      = "fmpy/logging/win64/logging.dll"
+-
+-"src/fmpy/sundials/aarch64-darwin/sundials_core.dylib"           = "fmpy/sundials/aarch64-darwin/sundials_core.dylib"
+-"src/fmpy/sundials/aarch64-darwin/sundials_cvode.dylib"          = "fmpy/sundials/aarch64-darwin/sundials_cvode.dylib"
+-"src/fmpy/sundials/aarch64-darwin/sundials_nvecserial.dylib"     = "fmpy/sundials/aarch64-darwin/sundials_nvecserial.dylib"
+-"src/fmpy/sundials/aarch64-darwin/sundials_sunlinsoldense.dylib" = "fmpy/sundials/aarch64-darwin/sundials_sunlinsoldense.dylib"
+-"src/fmpy/sundials/aarch64-darwin/sundials_sunmatrixdense.dylib" = "fmpy/sundials/aarch64-darwin/sundials_sunmatrixdense.dylib"
+-
+-"src/fmpy/sundials/x86_64-linux/sundials_core.so"           = "fmpy/sundials/x86_64-linux/sundials_core.so"
+-"src/fmpy/sundials/x86_64-linux/sundials_cvode.so"          = "fmpy/sundials/x86_64-linux/sundials_cvode.so"
+-"src/fmpy/sundials/x86_64-linux/sundials_nvecserial.so"     = "fmpy/sundials/x86_64-linux/sundials_nvecserial.so"
+-"src/fmpy/sundials/x86_64-linux/sundials_sunlinsoldense.so" = "fmpy/sundials/x86_64-linux/sundials_sunlinsoldense.so"
+-"src/fmpy/sundials/x86_64-linux/sundials_sunmatrixdense.so" = "fmpy/sundials/x86_64-linux/sundials_sunmatrixdense.so"
+-
+-"src/fmpy/sundials/x86_64-windows/sundials_core.dll"           = "fmpy/sundials/x86_64-windows/sundials_core.dll"
+-"src/fmpy/sundials/x86_64-windows/sundials_cvode.dll"          = "fmpy/sundials/x86_64-windows/sundials_cvode.dll"
+-"src/fmpy/sundials/x86_64-windows/sundials_nvecserial.dll"     = "fmpy/sundials/x86_64-windows/sundials_nvecserial.dll"
+-"src/fmpy/sundials/x86_64-windows/sundials_sunlinsoldense.dll" = "fmpy/sundials/x86_64-windows/sundials_sunlinsoldense.dll"
+-"src/fmpy/sundials/x86_64-windows/sundials_sunmatrixdense.dll" = "fmpy/sundials/x86_64-windows/sundials_sunmatrixdense.dll"
+-
+ [build-system]
+ requires = ["hatchling"]
+ build-backend = "hatchling.build"
+diff --git a/src/fmpy/container_fmu/binaries/aarch64-darwin/.gitignore b/src/fmpy/container_fmu/binaries/aarch64-darwin/.gitignore
+deleted file mode 100644
+index 38d89c3..0000000
+--- a/src/fmpy/container_fmu/binaries/aarch64-darwin/.gitignore
++++ /dev/null
+@@ -1 +0,0 @@
+-container.dylib
+\ No newline at end of file
+diff --git a/src/fmpy/container_fmu/binaries/x86_64-darwin/.gitignore b/src/fmpy/container_fmu/binaries/x86_64-darwin/.gitignore
+deleted file mode 100644
+index 38d89c3..0000000
+--- a/src/fmpy/container_fmu/binaries/x86_64-darwin/.gitignore
++++ /dev/null
+@@ -1 +0,0 @@
+-container.dylib
+\ No newline at end of file
+diff --git a/src/fmpy/container_fmu/binaries/x86_64-linux/.gitignore b/src/fmpy/container_fmu/binaries/x86_64-linux/.gitignore
+deleted file mode 100644
+index 8313731..0000000
+--- a/src/fmpy/container_fmu/binaries/x86_64-linux/.gitignore
++++ /dev/null
+@@ -1 +0,0 @@
+-container.so
+diff --git a/src/fmpy/container_fmu/binaries/x86_64-windows/.gitignore b/src/fmpy/container_fmu/binaries/x86_64-windows/.gitignore
+deleted file mode 100644
+index 6375cfe..0000000
+--- a/src/fmpy/container_fmu/binaries/x86_64-windows/.gitignore
++++ /dev/null
+@@ -1 +0,0 @@
+-container.dll
+\ No newline at end of file
+diff --git a/src/fmpy/logging/darwin64/.gitignore b/src/fmpy/logging/darwin64/.gitignore
+deleted file mode 100644
+index 437a9a2..0000000
+--- a/src/fmpy/logging/darwin64/.gitignore
++++ /dev/null
+@@ -1 +0,0 @@
+-logging.dylib
+diff --git a/src/fmpy/logging/linux64/.gitignore b/src/fmpy/logging/linux64/.gitignore
+deleted file mode 100644
+index c133fdb..0000000
+--- a/src/fmpy/logging/linux64/.gitignore
++++ /dev/null
+@@ -1 +0,0 @@
+-logging.so
+diff --git a/src/fmpy/logging/win32/.gitignore b/src/fmpy/logging/win32/.gitignore
+deleted file mode 100644
+index b851fee..0000000
+--- a/src/fmpy/logging/win32/.gitignore
++++ /dev/null
+@@ -1 +0,0 @@
+-logging.dll
+diff --git a/src/fmpy/logging/win64/.gitignore b/src/fmpy/logging/win64/.gitignore
+deleted file mode 100644
+index b851fee..0000000
+--- a/src/fmpy/logging/win64/.gitignore
++++ /dev/null
+@@ -1 +0,0 @@
+-logging.dll
+diff --git a/src/fmpy/remoting/linux64/.gitignore b/src/fmpy/remoting/linux64/.gitignore
+deleted file mode 100644
+index d6b7ef3..0000000
+--- a/src/fmpy/remoting/linux64/.gitignore
++++ /dev/null
+@@ -1,2 +0,0 @@
+-*
+-!.gitignore
+diff --git a/src/fmpy/remoting/win32/.gitignore b/src/fmpy/remoting/win32/.gitignore
+deleted file mode 100644
+index d6b7ef3..0000000
+--- a/src/fmpy/remoting/win32/.gitignore
++++ /dev/null
+@@ -1,2 +0,0 @@
+-*
+-!.gitignore
+diff --git a/src/fmpy/remoting/win64/.gitignore b/src/fmpy/remoting/win64/.gitignore
+deleted file mode 100644
+index d6b7ef3..0000000
+--- a/src/fmpy/remoting/win64/.gitignore
++++ /dev/null
+@@ -1,2 +0,0 @@
+-*
+-!.gitignore

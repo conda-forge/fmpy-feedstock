@@ -1,0 +1,57 @@
+diff --git a/src/fmpy/sundials/libraries.py b/src/fmpy/sundials/libraries.py
+index 47e37b1..d05d589 100644
+--- a/src/fmpy/sundials/libraries.py
++++ b/src/fmpy/sundials/libraries.py
+@@ -1,18 +1,21 @@
++import os
++import sys
+ from ctypes import cdll
+ from pathlib import Path
+-from fmpy import sharedLibraryExtension, platform_tuple
++from fmpy import sharedLibraryExtension
+ 
+-
+-library_dir = Path(__file__).parent
+-
+-if platform_tuple == 'x86_64-darwin':
+-    library_dir = library_dir / 'aarch64_darwin'
++# Load the SUNDIALS shared libraries from the environment (e.g. the
++# conda-forge sundials package) instead of the bundled binaries.
++if os.name == 'nt':
++    library_dir = Path(sys.prefix) / 'Library' / 'bin'
++    library_prefix = ''
+ else:
+-    library_dir = library_dir / platform_tuple
++    library_dir = Path(sys.prefix) / 'lib'
++    library_prefix = 'lib'
+ 
+ # load SUNDIALS shared libraries
+-sundials_core           = cdll.LoadLibrary(str(library_dir / f'sundials_core{sharedLibraryExtension}'))
+-sundials_nvecserial     = cdll.LoadLibrary(str(library_dir / f'sundials_nvecserial{sharedLibraryExtension}'))
+-sundials_sunmatrixdense = cdll.LoadLibrary(str(library_dir / f'sundials_sunmatrixdense{sharedLibraryExtension}'))
+-sundials_sunlinsoldense = cdll.LoadLibrary(str(library_dir / f'sundials_sunlinsoldense{sharedLibraryExtension}'))
+-sundials_cvode          = cdll.LoadLibrary(str(library_dir / f'sundials_cvode{sharedLibraryExtension}'))
++sundials_core           = cdll.LoadLibrary(str(library_dir / f'{library_prefix}sundials_core{sharedLibraryExtension}'))
++sundials_nvecserial     = cdll.LoadLibrary(str(library_dir / f'{library_prefix}sundials_nvecserial{sharedLibraryExtension}'))
++sundials_sunmatrixdense = cdll.LoadLibrary(str(library_dir / f'{library_prefix}sundials_sunmatrixdense{sharedLibraryExtension}'))
++sundials_sunlinsoldense = cdll.LoadLibrary(str(library_dir / f'{library_prefix}sundials_sunlinsoldense{sharedLibraryExtension}'))
++sundials_cvode          = cdll.LoadLibrary(str(library_dir / f'{library_prefix}sundials_cvode{sharedLibraryExtension}'))
+diff --git a/src/fmpy/sundials/sundials_types.py b/src/fmpy/sundials/sundials_types.py
+index baecbe2..1bf8b68 100644
+--- a/src/fmpy/sundials/sundials_types.py
++++ b/src/fmpy/sundials/sundials_types.py
+@@ -1,4 +1,4 @@
+-from ctypes import c_double, c_int64, c_int, CFUNCTYPE, c_char_p, c_void_p
++from ctypes import c_double, c_int64, c_int32, c_int, CFUNCTYPE, c_char_p, c_void_p
+ 
+ # /* -----------------------------------------------------------------
+ #  * Programmer(s): Scott Cohen, Alan Hindmarsh, Radu Serban,
+@@ -143,7 +143,7 @@ sunrealtype = c_double
+ #  */
+ #
+ # typedef SUNDIALS_INDEX_TYPE sunindextype;
+-sunindextype = c_int64
++sunindextype = c_int32
+ #
+ # /*
+ #  *------------------------------------------------------------------
