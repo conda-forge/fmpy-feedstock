@@ -1,5 +1,5 @@
-About fmpy-feedstock
-====================
+About fmpy-base-feedstock
+=========================
 
 Feedstock license: [BSD-3-Clause](https://github.com/conda-forge/fmpy-feedstock/blob/main/LICENSE.txt)
 
@@ -60,10 +60,10 @@ Current release info
 | [![Conda Recipe](https://img.shields.io/badge/recipe-fmpy-green.svg)](https://anaconda.org/conda-forge/fmpy) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/fmpy.svg)](https://anaconda.org/conda-forge/fmpy) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/fmpy.svg)](https://anaconda.org/conda-forge/fmpy) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/fmpy.svg)](https://anaconda.org/conda-forge/fmpy) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-fmpy--base-green.svg)](https://anaconda.org/conda-forge/fmpy-base) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/fmpy-base.svg)](https://anaconda.org/conda-forge/fmpy-base) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/fmpy-base.svg)](https://anaconda.org/conda-forge/fmpy-base) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/fmpy-base.svg)](https://anaconda.org/conda-forge/fmpy-base) |
 
-Installing fmpy
-===============
+Installing fmpy-base
+====================
 
-Installing `fmpy` from the `conda-forge` channel can be achieved by adding `conda-forge` to your channels with:
+Installing `fmpy-base` from the `conda-forge` channel can be achieved by adding `conda-forge` to your channels with:
 
 ```
 conda config --add channels conda-forge
@@ -152,6 +152,7 @@ mamba repoquery depends fmpy --channel conda-forge
 </details>
 
 
+
 About conda-forge
 =================
 
@@ -166,9 +167,7 @@ for each of the installable packages. Such a repository is known as a *feedstock
 A feedstock is made up of a conda recipe (the instructions on what and how to build
 the package) and the necessary configurations for automatic building using freely
 available continuous integration services. Thanks to the awesome service provided by
-[Azure](https://azure.microsoft.com/en-us/services/devops/), [GitHub](https://github.com/),
-[CircleCI](https://circleci.com/), [AppVeyor](https://www.appveyor.com/),
-[Drone](https://cloud.drone.io/welcome), and [TravisCI](https://travis-ci.com/)
+[Azure](https://azure.microsoft.com/en-us/services/devops/) and [GitHub](https://github.com/)
 it is possible to build and upload installable packages to the
 [conda-forge](https://anaconda.org/conda-forge) [anaconda.org](https://anaconda.org/)
 channel for Linux, Windows and OSX respectively.
@@ -193,17 +192,17 @@ Terminology
                   produce the finished article (built conda distributions)
 
 
-Updating fmpy-feedstock
-=======================
+Updating fmpy-base-feedstock
+============================
 
-If you would like to improve the fmpy recipe or build a new
+If you would like to improve the fmpy-base recipe or build a new
 package version, please fork this repository and submit a PR. Upon submission,
 your changes will be run on the appropriate platforms to give the reviewer an
 opportunity to confirm that the changes result in a successful build. Once
 merged, the recipe will be re-built and uploaded automatically to the
 `conda-forge` channel, whereupon the built conda packages will be available for
 everybody to install and use from the `conda-forge` channel.
-Note that all branches in the conda-forge/fmpy-feedstock are
+Note that all branches in the conda-forge/fmpy-base-feedstock are
 immediately built and any created packages are uploaded, so PRs should be based
 on branches in forks, and branches in the main repository should only be used to
 build distinct package versions.
