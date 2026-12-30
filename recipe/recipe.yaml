@@ -33,7 +33,7 @@ source:
     target_directory: native/rpclib-2.3.0
 
 build:
-  number: 1
+  number: 2
 
 outputs:
   - package:
