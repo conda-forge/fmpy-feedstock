@@ -1,3 +1,3 @@
 #!/bin/bash
 
-$PYTHON -m pip install --no-deps -vv *.whl
+python -m pip install --no-deps -vv *.whl

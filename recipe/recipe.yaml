@@ -1,0 +1,103 @@
+schema_version: 1
+
+context:
+  version: "0.3.32"
+
+recipe:
+  name: fmpy
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/py3/f/fmpy/fmpy-${{ version }}-py3-none-any.whl
+  sha256: b379deb9417b842028003a288d00c1c5f138d1580e1ff12cc6c42a98719cecf0
+
+build:
+  number: 0
+
+outputs:
+  - package:
+      name: fmpy-base
+    build:
+      script:
+        - if: win
+          then: build_base.bat
+          else: build_base.sh
+    requirements:
+      host:
+        # pyqtwebengine (used by the fmpy output) has no builds for >=3.15
+        - "python >=${{ python_min }},<3.15"
+        - pip
+        - setuptools
+      run:
+        - python >=${{ python_min }}
+        - attrs
+        # required by the wheel metadata (checked by the python test)
+        - cmake >=4.0.3
+        - jinja2
+        - lark
+        - lxml
+        - msgpack-python
+        - nbformat >=5.10.4
+        - numpy
+        - if: win
+          then:
+            - pywin32
+    tests:
+      # no python_version: test with the python the package was built for;
+      # pip check fails on cmake (the conda package ships no dist-info)
+      - python:
+          pip_check: false
+          imports:
+            - fmpy
+            - fmpy.cross_check
+            - fmpy.examples
+            - fmpy.container_fmu
+            - fmpy.ssp
+            - if: not unix
+              then:
+                - fmpy.sundials
+
+  - package:
+      name: fmpy
+    build:
+      noarch: python
+    requirements:
+      host:
+        - python ${{ python_min }}.*
+      run:
+        - python >=${{ python_min }}
+        - dash-bootstrap-components >=1.0.0
+        - dask
+        - matplotlib-base
+        - notebook
+        - plotly
+        - pyqt
+        - pyqtgraph
+        - pyqtwebengine
+        - python-kaleido
+        - requests
+        - scipy
+        - ${{ pin_subpackage('fmpy-base', upper_bound='x.x.x') }}
+    tests:
+      # no python_version: test with the python fmpy-base was built for;
+      # pip check fails on cmake (the conda package ships no dist-info)
+      - python:
+          pip_check: false
+          imports:
+            - fmpy.gui
+            - fmpy.webapp
+
+about:
+  homepage: https://github.com/CATIA-Systems/FMPy
+  license: BSD-2-Clause
+  license_family: BSD
+  license_file: LICENSE.txt
+  summary: Simulate Functional Mockup Units (FMUs) in Python
+  documentation: https://fmpy.readthedocs.io/
+  repository: https://github.com/CATIA-Systems/FMPy
+
+extra:
+  recipe-maintainers:
+    - t-sommer
+    - wulmer
+    - jschueller
